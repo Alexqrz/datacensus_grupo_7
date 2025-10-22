@@ -1,11 +1,19 @@
-# Imagen base mínima de Docker Compose
-FROM docker/compose:1.29.2
+# Imagen base de WordPress
+FROM wordpress:6.6-apache
 
-# Copia tu archivo docker-compose.yml al contenedor
-COPY docker-compose.yml /app/docker-compose.yml
+# Instalar extensiones necesarias y herramientas
+RUN apt-get update && apt-get install -y \
+    libpng-dev libjpeg-dev libfreetype6-dev libzip-dev zip unzip && \
+    docker-php-ext-install pdo pdo_mysql gd zip
 
-# Define el directorio de trabajo
-WORKDIR /app
+# Copiar los archivos de tu proyecto si tienes contenido local
+COPY . /var/www/html
 
-# Ejecuta docker-compose al iniciar
-CMD ["docker-compose", "up"]
+# Configurar permisos
+RUN chown -R www-data:www-data /var/www/html && chmod -R 755 /var/www/html
+
+# Exponer el puerto
+EXPOSE 80
+
+# Comando de inicio
+CMD ["apache2-foreground"]
